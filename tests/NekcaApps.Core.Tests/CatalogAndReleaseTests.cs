@@ -15,6 +15,15 @@ public class CatalogAndReleaseTests
     }
 
     [Fact]
+    public void BuiltInCatalog_HasTheCrm()
+    {
+        var crm = Assert.Single(Catalog.BuiltIn().Apps, a => a.Id == "nekca-crm");
+        Assert.Equal("Nerves82/nekca-crm", crm.Repo);
+        Assert.Equal("NekcaCrm.exe", crm.Exe);
+        Assert.Equal("NekcaCrm-0.1.7-win-x64.zip", crm.AssetFor(AppVersion.TryParse("v0.1.7")!));
+    }
+
+    [Fact]
     public void Catalog_DropsBrokenAndDuplicateEntries()
     {
         var c = Catalog.Parse("""
