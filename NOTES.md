@@ -27,6 +27,8 @@ Decisions and rules for NEKCA Apps (the launcher). Keep this up to date.
 
 - `fuel-intake`: Nerves82/fuel-intake-app, `FuelIntake-{version}-win-x64.zip`, `FuelIntake.exe`. Its settings live in
   `%LOCALAPPDATA%\FuelIntake` (shared by all versions) and its data in the chosen client files folder.
+- `nekca-crm`: Nerves82/nekca-crm, `NekcaCrm-{version}-win-x64.zip`, `NekcaCrm.exe`. Its settings and logs live in
+  `%LOCALAPPDATA%\NekcaCrm`; client data lives in Azure SQL behind the CRM's web API, never on the laptop.
 
 ## Tray, single instance, dark mode
 

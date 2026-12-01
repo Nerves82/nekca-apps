@@ -7,6 +7,14 @@
       "repo": "Nerves82/fuel-intake-app",
       "asset": "FuelIntake-{version}-win-x64.zip",
       "exe": "FuelIntake.exe"
+    },
+    {
+      "id": "nekca-crm",
+      "name": "NEKCA CRM",
+      "description": "Client tracking across NEKCA programs.",
+      "repo": "Nerves82/nekca-crm",
+      "asset": "NekcaCrm-{version}-win-x64.zip",
+      "exe": "NekcaCrm.exe"
     }
   ]
 }
