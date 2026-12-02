@@ -79,6 +79,15 @@ public sealed class AppCard(AppEntry app) : Observable
     public string? Message { get => message; set { message = value; Raise(); Raise(nameof(HasMessage)); } }
     public bool HasMessage => !string.IsNullOrEmpty(message);
 
+    /// <summary>
+    /// Set when a version was switched while the app was open: it needs reopening to use it. The window re-checks
+    /// every few seconds and clears the note as soon as the app is closed.
+    /// </summary>
+    public string? ReopenFor { get; set; }
+
+    /// <summary>What else the last switch said (kept when the "is open" part clears).</summary>
+    public string? AfterReopen { get; set; }
+
     public Command? InstallCommand { get; set; }
     public Command? UpdateCommand { get; set; }
     public Command? OpenCommand { get; set; }
