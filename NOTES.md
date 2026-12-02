@@ -82,3 +82,10 @@ Decisions and rules for NEKCA Apps (the launcher). Keep this up to date.
 - **One setup at a time** (`Local\NekcaApps.Setup`): a second click on the setup file waits for the first, then sees
   that version installed and just opens it. `InstallFromFile` also skips copying when the identical program is
   already in the version folder (it may be running), so it can't fail with "being used by another process".
+
+## "Is open" note (2026-12-02)
+
+- Steve: the "<app> is open: close it and open it again…" note stayed after the app was closed, until another action
+  on the card (e.g. the desktop shortcut tick) cleared it. Now it's live: the window re-checks every 3 seconds while
+  showing, and when it comes forward, and clears the note once the app is closed. "Open" means a process of that app
+  with a window (a windowless one still closing down doesn't count).

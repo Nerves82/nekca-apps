@@ -38,6 +38,7 @@ public partial class MainWindow : Window
         ShowThemeButton();
         SourceInitialized += (_, _) => Theme.TitleBar(this);
         Closing += OnClosing;
+        WatchOpenApps();
     }
 
     // ---- staying in the tray
@@ -52,6 +53,17 @@ public partial class MainWindow : Window
             App.Current.WindowClosedToTray();
         }
         else App.Current.Quit();
+    }
+
+    private System.Windows.Threading.DispatcherTimer? openCheck;
+
+    /// <summary>Re-checks "is open" notes every few seconds while the window is showing, and when it comes forward.</summary>
+    private void WatchOpenApps()
+    {
+        openCheck = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        openCheck.Tick += (_, _) => { if (IsVisible) RecheckOpenApps(); };
+        openCheck.Start();
+        Activated += (_, _) => RecheckOpenApps();
     }
 
     /// <summary>Checks now and then every <paramref name="every"/>, announcing new updates from the tray.</summary>
@@ -160,7 +172,7 @@ public partial class MainWindow : Window
     private async Task SwitchToAsync(AppCard card, string version, Release? release)
     {
         if (card.Busy) return;
-        card.Message = null;
+        card.Message = null; card.ReopenFor = null; card.AfterReopen = null;
         card.Busy = true;
         try
         {
@@ -179,9 +191,9 @@ public partial class MainWindow : Window
                 card.Progress = null;
             }
             var stuck = installer.Activate(card.App, version);
-            card.Message = wasRunning ? $"{card.Name} is open: close it and open it again to use version {version}." : null;
-            if (stuck.Count > 0)
-                card.Message = (card.Message is null ? "" : card.Message + " ") + "Older versions still in use will be removed next time.";
+            card.AfterReopen = stuck.Count > 0 ? "Older versions still in use will be removed next time." : null;
+            card.ReopenFor = wasRunning ? version : null;
+            ShowReopen(card);
         }
         catch (InstallException e) { card.Message = e.Message; }
         finally
@@ -223,7 +235,7 @@ public partial class MainWindow : Window
 
     private void Try(AppCard card, Action action)
     {
-        card.Message = null;
+        card.Message = null; card.ReopenFor = null; card.AfterReopen = null;
         try { action(); }
         catch (InstallException e) { card.Message = e.Message; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { card.Message = e.Message; }
@@ -242,6 +254,28 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>The card's note after a switch: "is open, reopen it" only while it's still open.</summary>
+    private static void ShowReopen(AppCard card)
+    {
+        var parts = new[] { card.ReopenFor is { } v ? $"{card.Name} is open: close it and open it again to use version {v}." : null, card.AfterReopen };
+        card.Message = string.Join(" ", parts.Where(x => x is not null)) is { Length: > 0 } m ? m : null;
+    }
+
+    /// <summary>Clears "is open" notes for apps that have been closed since (every few seconds, and when the window comes forward).</summary>
+    private void RecheckOpenApps()
+    {
+        foreach (var card in cards.Where(c => c.ReopenFor is not null && !c.Busy))
+        {
+            if (IsRunning(card)) continue;
+            card.ReopenFor = null;
+            ShowReopen(card);
+        }
+    }
+
+    /// <summary>
+    /// Whether the app is open: one of its versions running with a window. (A process with no window, still closing
+    /// down, isn't "open": the next start uses the new version anyway.)
+    /// </summary>
     private bool IsRunning(AppCard card)
     {
         try
@@ -251,7 +285,11 @@ public partial class MainWindow : Window
             {
                 using (p)
                 {
-                    try { if (p.MainModule?.FileName?.StartsWith(root, StringComparison.OrdinalIgnoreCase) == true) return true; }
+                    try
+                    {
+                        if (p.MainWindowHandle != IntPtr.Zero && p.MainModule?.FileName?.StartsWith(root, StringComparison.OrdinalIgnoreCase) == true)
+                            return true;
+                    }
                     catch (Exception) { /* another user's process */ }
                 }
             }
