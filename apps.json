@@ -1,0 +1,20 @@
+{
+  "apps": [
+    {
+      "id": "fuel-intake",
+      "name": "Fuel Assistance Intake",
+      "description": "Crisis Fuel & Electric Assistance intake, eligibility and print packets.",
+      "repo": "Nerves82/nekca-apps",
+      "asset": "FuelIntake-{version}-win-x64.zip",
+      "exe": "FuelIntake.exe"
+    },
+    {
+      "id": "nekca-crm",
+      "name": "NEKCA CRM",
+      "description": "Client tracking across NEKCA programs.",
+      "repo": "Nerves82/nekca-apps",
+      "asset": "NekcaCrm-{version}-win-x64.zip",
+      "exe": "NekcaCrm.exe"
+    }
+  ]
+}
